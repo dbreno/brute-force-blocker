@@ -3,21 +3,30 @@ import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { User } from './users/entities/user.entity';
+import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      isGlobal: true, // Torna o ConfigModule disponível globalmente
+    }),
+    TypeOrmModule.forRoot({
+      type: 'sqlite',
+      database: 'db.sqlite',
+      entities: [User],
+      synchronize: true,
+    }),
     UsersModule,
     AuthModule,
     ThrottlerModule.forRoot([
       {
-        // TTL (Time To Live): 5 minutos em milissegundos
         ttl: 300000,
-        // Limit: Máximo de 5 tentativas dentro da janela de TTL
         limit: 5,
       },
     ]),
   ],
-  // Adiciona o ThrottlerGuard globalmente para proteger todas as rotas
   providers: [
     {
       provide: APP_GUARD,
